@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Learning Assistant - B2 Level</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #6C5CE7;
+            --primary-light: #a29bfe;
+            --secondary: #00cec9;
+            --accent: #fd79a8;
+            --dark: #2d3436;
+            --light: #f8f9fa;
+            --gray: #636e72;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #d63031;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --radius: 16px;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), #8b7cf7);
+            color: white;
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 24px rgba(108,92,231,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header .level-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            padding: 16px 32px;
+            background: var(--card-bg);
+            border-bottom: 1px solid #eee;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .stat-item .stat-value {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            gap: 8px;
+            padding: 20px 32px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .nav::-webkit-scrollbar { display: none; }
+
+        .nav-btn {
+            flex-shrink: 0;
+            padding: 12px 24px;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            background: var(--card-bg);
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-btn:hover { border-color: var(--primary-light); color: var(--primary); }
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 16px rgba(108,92,231,0.3);
+        }
+
+        .nav-btn .icon { font-size: 1.2rem; }
+
+        /* Main Content */
+        .main { padding: 0 32px 32px; max-width: 1200px; margin: 0 auto; }
+
+        .module { display: none; animation: fadeIn 0.4s ease; }
+        .module.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 28px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--dark);
+        }
+
+        .card-subtitle {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background: #5b4bd5; transform: translateY(-1px); }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        .btn-secondary:hover { background: #00b5b0; }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-light);
+            color: var(--primary);
+        }
+        .btn-outline:hover { background: var(--primary); color: white; }
+
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+        /* Shadowing Module */
+        .shadow-text {
+            font-size: 1.3rem;
+            line-height: 2;
+            padding: 24px;
+            background: linear-gradient(135deg, #f8f9fa, #e8ecf1);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .shadow-text .highlight-word {
+            background: var(--warning);
+            padding: 2px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .shadow-text .highlight-word:hover {
+            background: #f9bf3b;
+        }
+
+        .shadow-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .speed-control label { font-size: 0.85rem; color: var(--gray); }
+
+        .speed-control select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            background: white;
+        }
+
+        .progress-indicator {
+            display: flex;
+            gap: 4px;
+            margin-top: 12px;
+        }
+
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            transition: background 0.3s;
+        }
+
+        .progress-dot.done { background: var(--success); }
+        .progress-dot.current { background: var(--primary); transform: scale(1.3); }
+
+        /* Vocabulary Module */
+        .vocab-card-container {
+            perspective: 1000px;
+            height: 280px;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        .vocab-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .vocab-card.flipped { transform: rotateY(180deg); }
+
+        .vocab-front, .vocab-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px;
+            text-align: center;
+        }
+
+        .vocab-front {
+            background: linear-gradient(135deg, var(--primary), #8b7cf7);
+            color: white;
+        }
+
+        .vocab-front .word {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .vocab-front .word-type {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 14px;
+            border-radius: 20px;
+        }
+
+        .vocab-back {
+            background: linear-gradient(135deg, var(--secondary), #55efc4);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .vocab-back .definition {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .vocab-back .example {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        .vocab-back .turkish {
+            margin-top: 12px;
+            font-size: 0.95rem;
+            background: rgba(255,255,255,0.2);
+            padding: 6px 16px;
+            border-radius: 8px;
+        }
+
+        .confidence-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .confidence-btns .btn {
+            flex: 1;
+            justify-content: center;
+            max-width: 160px;
+        }
+
+        /* Phrasal Verbs */
+        .pv-exercise {
+            background: linear-gradient(135deg, #f8f9fa, #fff);
+            border: 2px solid #eee;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        .pv-sentence {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .pv-blank {
+            display: inline-block;
+            min-width: 120px;
+            border-bottom: 3px solid var(--primary);
+            text-align: center;
+            color: var(--primary);
+            font-weight: 700;
+            padding: 2px 8px;
+        }
+
+        .pv-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pv-option {
+            padding: 10px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .pv-option:hover { border-color: var(--primary); background: #f0edff; }
+        .pv-option.correct { border-color: var(--success); background: #d4edda; color: var(--success); }
+        .pv-option.wrong { border-color: var(--danger); background: #f8d7da; color: var(--danger); }
+        .pv-option.disabled { pointer-events: none; opacity: 0.6; }
+
+        .pv-explanation {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .pv-explanation.show { display: block; }
+        .pv-explanation.correct-bg { background: #d4edda; border-left: 4px solid var(--success); }
+        .pv-explanation.wrong-bg { background: #f8d7da; border-left: 4px solid var(--danger); }
+
+        /* Grammar Module */
+        .grammar-topic {
+            padding: 16px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .grammar-topic:hover { border-color: var(--primary-light); }
+        .grammar-topic.active-topic { border-color: var(--primary); background: #f0edff; }
+
+        .grammar-topic .topic-name { font-weight: 600; }
+        .grammar-topic .topic-level {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .grammar-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .grammar-content.active { display: block; }
+
+        .grammar-rule {
+            background: #f0edff;
+            border-left: 4px solid var(--primary);
+            padding: 16px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 16px;
+            line-height: 1.7;
+        }
+
+        .grammar-rule strong { color: var(--primary); }
+
+        .grammar-example {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .grammar-example .marker {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            margin-top: 2px;
+        }
+
+        .marker.correct-m { background: #d4edda; color: var(--success); }
+        .marker.wrong-m { background: #f8d7da; color: var(--danger); }
+
+        .grammar-quiz-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .grammar-quiz-input:focus { outline: none; border-color: var(--primary); }
+
+        /* Score display */
+        .score-display {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .score-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success) calc(var(--score) * 3.6deg), #e0e0e0 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+        }
+
+        .score-circle-inner {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Word tooltip */
+        .word-tooltip {
+            position: fixed;
+            background: var(--dark);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            max-width: 280px;
+            z-index: 1000;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            pointer-events: none;
+            display: none;
+            line-height: 1.5;
+        }
+
+        /* Daily tip */
+        .daily-tip {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .daily-tip .tip-icon { font-size: 1.5rem; }
+        .daily-tip .tip-text { font-size: 0.9rem; line-height: 1.6; }
+        .daily-tip .tip-title { font-weight: 700; margin-bottom: 4px; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header { padding: 16px 20px; }
+            .header h1 { font-size: 1.2rem; }
+            .nav { padding: 16px 20px; }
+            .main { padding: 0 20px 20px; }
+            .stats-bar { padding: 12px 20px; gap: 12px; flex-wrap: wrap; }
+            .card { padding: 20px; }
+            .shadow-text { font-size: 1.1rem; padding: 16px; }
+            .vocab-card-container { height: 240px; }
+            .vocab-front .word { font-size: 1.8rem; }
+        }
+
+        /* Category tabs */
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .cat-tab {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            background: #f0f0f0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .cat-tab.active { background: var(--primary); color: white; }
+        .cat-tab:hover:not(.active) { background: #e0e0e0; }
+
+        /* Streak animation */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .streak-fire { animation: pulse 1s infinite; display: inline-block; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>English Assistant</h1>
+    <span class="level-badge">B2 Upper-Intermediate</span>
+</div>
+
+<div class="stats-bar">
+    <div class="stat-item">
+        <span class="streak-fire">&#128293;</span>
+        <span>Streak:</span>
+        <span class="stat-value" id="streakCount">0</span>
+    </div>
+    <div class="stat-item">
+        <span>&#128218;</span>
+        <span>Words Learned:</span>
+        <span class="stat-value" id="wordsLearned">0</span>
+    </div>
+    <div class="stat-item">
+        <span>&#9989;</span>
+        <span>Exercises Done:</span>
+        <span class="stat-value" id="exercisesDone">0</span>
+    </div>
+</div>
+
+<div class="nav">
+    <button class="nav-btn active" onclick="switchModule('shadowing')">
+        <span class="icon">&#127908;</span> Shadowing
+    </button>
+    <button class="nav-btn" onclick="switchModule('vocabulary')">
+        <span class="icon">&#128214;</span> Vocabulary
+    </button>
+    <button class="nav-btn" onclick="switchModule('phrasal')">
+        <span class="icon">&#128640;</span> Phrasal Verbs
+    </button>
+    <button class="nav-btn" onclick="switchModule('grammar')">
+        <span class="icon">&#128221;</span> Grammar
+    </button>
+</div>
+
+<div class="main">
+
+    <!-- ========== SHADOWING MODULE ========== -->
+    <div class="module active" id="mod-shadowing">
+        <div class="daily-tip">
+            <span class="tip-icon">&#128161;</span>
+            <div>
+                <div class="tip-title">Shadowing Tip</div>
+                <div class="tip-text">Listen carefully, then repeat immediately after the speaker. Focus on rhythm, intonation, and connected speech. Don't worry about understanding every word — mimic the sounds!</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">&#127908; Shadowing Practice</div>
+            <div class="card-subtitle">Listen and repeat. Click on highlighted words to see their meanings.</div>
+
+            <div class="category-tabs">
+                <button class="cat-tab active" onclick="switchShadowCategory('general')">General</button>
+                <button class="cat-tab" onclick="switchShadowCategory('business')">Business</button>
+                <button class="cat-tab" onclick="switchShadowCategory('academic')">Academic</button>
+                <button class="cat-tab" onclick="switchShadowCategory('idioms')">Idioms & Expressions</button>
+            </div>
+
+            <div class="shadow-text" id="shadowText"></div>
+
+            <div class="shadow-controls">
+                <button class="btn btn-primary" id="listenBtn" onclick="speakShadowText()">
+                    &#128266; Listen
+                </button>
+                <button class="btn btn-outline" onclick="speakShadowText(true)">
+                    &#128268; Slow Mode
+                </button>
+                <button class="btn btn-danger" onclick="stopTTS()" style="padding:12px 16px">
+                    &#9724; Stop
+                </button>
+                <div class="speed-control">
+                    <label>Speed:</label>
+                    <select id="speechSpeed">
+                        <option value="0.6">0.6x</option>
+                        <option value="0.8">0.8x</option>
+                        <option value="1" selected>1.0x</option>
+                        <option value="1.2">1.2x</option>
+                    </select>
+                </div>
+                <div class="speed-control">
+                    <label>Voice:</label>
+                    <select id="voiceSelect" onchange="setSelectedVoice(this.value)"></select>
+                </div>
+                <button class="btn btn-secondary" onclick="nextShadowText()">
+                    Next &#10132;
+                </button>
+            </div>
+
+            <div class="progress-indicator" id="shadowProgress"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">&#127911; Pronunciation Focus</div>
+            <div class="card-subtitle">Common B2-level pronunciation challenges</div>
+            <div id="pronFocus"></div>
+        </div>
+    </div>
+
+    <!-- ========== VOCABULARY MODULE ========== -->
+    <div class="module" id="mod-vocabulary">
+        <div class="daily-tip">
+            <span class="tip-icon">&#128161;</span>
+            <div>
+                <div class="tip-title">Vocabulary Tip</div>
+                <div class="tip-text">Click the card to flip it. Try to recall the meaning before flipping. Rate your confidence to optimize your review schedule!</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">&#128214; Flashcard Review</div>
+
+            <div class="category-tabs">
+                <button class="cat-tab active" onclick="switchVocabCategory('all')">All</button>
+                <button class="cat-tab" onclick="switchVocabCategory('academic')">Academic</button>
+                <button class="cat-tab" onclick="switchVocabCategory('business')">Business</button>
+                <button class="cat-tab" onclick="switchVocabCategory('collocations')">Collocations</button>
+                <button class="cat-tab" onclick="switchVocabCategory('advanced')">Advanced</button>
+            </div>
+
+            <div class="vocab-card-container" onclick="flipVocabCard()">
+                <div class="vocab-card" id="vocabCard">
+                    <div class="vocab-front">
+                        <div class="word" id="vocabWord"></div>
+                        <div class="word-type" id="vocabType"></div>
+                        <div style="margin-top:16px;font-size:0.85rem;opacity:0.7">Click to reveal</div>
+                    </div>
+                    <div class="vocab-back">
+                        <div class="definition" id="vocabDef"></div>
+                        <div class="example" id="vocabExample"></div>
+                        <div class="turkish" id="vocabTurkish"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="confidence-btns">
+                <button class="btn btn-danger" onclick="rateVocab('hard')">&#128560; Hard</button>
+                <button class="btn btn-primary" onclick="rateVocab('medium')">&#129300; Medium</button>
+                <button class="btn btn-success" onclick="rateVocab('easy')">&#128170; Easy</button>
+            </div>
+
+            <div style="text-align:center;margin-top:12px;font-size:0.85rem;color:var(--gray)">
+                Card <span id="vocabCurrent">1</span> / <span id="vocabTotal">0</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">&#128221; Word of the Day</div>
+            <div id="wordOfDay"></div>
+        </div>
+    </div>
+
+    <!-- ========== PHRASAL VERBS MODULE ========== -->
+    <div class="module" id="mod-phrasal">
+        <div class="daily-tip">
+            <span class="tip-icon">&#128161;</span>
+            <div>
+                <div class="tip-title">Phrasal Verbs Tip</div>
+                <div class="tip-text">Phrasal verbs are essential for natural English. Try to learn them in context rather than memorizing individual meanings. Many phrasal verbs have multiple meanings!</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">&#128640; Fill in the Blank</div>
+            <div class="card-subtitle">Choose the correct phrasal verb to complete each sentence.</div>
+
+            <div class="category-tabs">
+                <button class="cat-tab active" onclick="switchPVCategory('mixed')">Mixed</button>
+                <button class="cat-tab" onclick="switchPVCategory('get')">GET</button>
+                <button class="cat-tab" onclick="switchPVCategory('take')">TAKE</button>
+                <button class="cat-tab" onclick="switchPVCategory('put')">PUT</button>
+                <button class="cat-tab" onclick="switchPVCategory('come')">COME</button>
+                <button class="cat-tab" onclick="switchPVCategory('turn')">TURN</button>
+            </div>
+
+            <div id="pvExercises"></div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="generatePVExercises()">&#128260; New Exercises</button>
+                <button class="btn btn-outline" id="pvScoreBtn" style="display:none" onclick="showPVScore()">View Score</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">&#128218; Phrasal Verb Dictionary</div>
+            <div class="card-subtitle">Common B2-level phrasal verbs with meanings and examples</div>
+            <div id="pvDictionary"></div>
+        </div>
+    </div>
+
+    <!-- ========== GRAMMAR MODULE ========== -->
+    <div class="module" id="mod-grammar">
+        <div class="daily-tip">
+            <span class="tip-icon">&#128161;</span>
+            <div>
+                <div class="tip-title">Grammar Tip</div>
+                <div class="tip-text">At B2 level, focus on perfecting complex structures: conditionals, reported speech, passive voice, and relative clauses. Practice transforming sentences to build flexibility!</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">&#128221; Grammar Topics</div>
+            <div id="grammarTopics"></div>
+        </div>
+
+        <div class="card" id="grammarLesson" style="display:none">
+            <div class="card-title" id="grammarLessonTitle"></div>
+            <div id="grammarLessonContent"></div>
+        </div>
+
+        <div class="card" id="grammarQuiz" style="display:none">
+            <div class="card-title">&#127919; Practice Exercise</div>
+            <div id="grammarQuizContent"></div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="checkGrammarAnswers()">Check Answers</button>
+                <button class="btn btn-outline" onclick="loadGrammarQuiz(currentGrammarTopic)">New Questions</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="word-tooltip" id="wordTooltip"></div>
+
+<script>
+// ==================== DATA ====================
+
+const shadowingTexts = {
+    general: [
+        { text: "The ability to communicate effectively is one of the most <hw>crucial</hw> skills in today's world. Whether you're giving a presentation, having a <hw>casual</hw> conversation, or writing an email, the way you express yourself can make a <hw>significant</hw> difference in how others <hw>perceive</hw> you.", words: { crucial: "very important, essential (çok önemli)", casual: "informal, relaxed (günlük, rahat)", significant: "large enough to be noticed (önemli, kayda değer)", perceive: "to understand or think of something in a particular way (algılamak)" }},
+        { text: "Many people <hw>underestimate</hw> the power of reading. It not only <hw>broadens</hw> your vocabulary but also helps you understand different <hw>perspectives</hw>. Reading <hw>extensively</hw> in English is one of the best ways to improve your language skills naturally.", words: { underestimate: "to think something is less important than it is (küçümsemek)", broadens: "makes wider or more extensive (genişletir)", perspectives: "ways of thinking about something (bakış açıları)", extensively: "to a large degree, widely (kapsamlı şekilde)" }},
+        { text: "Climate change is no longer a <hw>distant</hw> threat — it's happening right now. Scientists have been <hw>urging</hw> governments to take <hw>immediate</hw> action, but progress has been <hw>disappointingly</hw> slow. We need to <hw>rethink</hw> how we live if we want to protect the planet.", words: { distant: "far away in time or space (uzak)", urging: "strongly recommending (ısrarla istemek)", immediate: "happening right now, without delay (acil)", disappointingly: "in a way that fails to meet expectations (hayal kırıklığı yaratacak şekilde)", rethink: "to think again about something (yeniden düşünmek)" }},
+        { text: "Social media has <hw>fundamentally</hw> changed the way we interact with each other. While it allows us to stay <hw>connected</hw> with friends and family, it can also lead to feelings of <hw>isolation</hw> and <hw>anxiety</hw>. Finding a healthy balance is <hw>essential</hw>.", words: { fundamentally: "in a basic and important way (temelden)", connected: "linked, in contact (bağlantıda)", isolation: "the state of being alone (yalnızlık, izolasyon)", anxiety: "a feeling of worry and nervousness (kaygı)", essential: "absolutely necessary (gerekli)" }},
+        { text: "Traveling abroad can be an incredibly <hw>enriching</hw> experience. You get to <hw>immerse</hw> yourself in different cultures, try new foods, and meet people from all walks of life. It really helps you <hw>appreciate</hw> the <hw>diversity</hw> of the world.", words: { enriching: "making something better or more meaningful (zenginleştirici)", immerse: "to involve yourself deeply (dalmak, kendini kaptırmak)", appreciate: "to understand the value of (takdir etmek)", diversity: "the state of having many different types (çeşitlilik)" }}
+    ],
+    business: [
+        { text: "In today's <hw>competitive</hw> market, companies need to <hw>innovate</hw> constantly to stay ahead. Those that fail to <hw>adapt</hw> to changing consumer <hw>demands</hw> risk falling behind their <hw>rivals</hw>.", words: { competitive: "involving strong competition (rekabetçi)", innovate: "to introduce new ideas or methods (yenilik yapmak)", adapt: "to change to suit new conditions (uyum sağlamak)", demands: "needs or requirements (talepler)", rivals: "competitors (rakipler)" }},
+        { text: "Effective <hw>leadership</hw> requires more than just technical skills. A good leader must be able to <hw>delegate</hw> tasks, <hw>motivate</hw> their team, and make difficult decisions under <hw>pressure</hw>. <hw>Emotional intelligence</hw> is just as important as expertise.", words: { leadership: "the ability to lead (liderlik)", delegate: "to give tasks to others (yetki devretmek)", motivate: "to inspire someone to act (motive etmek)", pressure: "stress, urgent demands (baskı)", "emotional intelligence": "ability to understand emotions (duygusal zeka)" }},
+        { text: "The <hw>quarterly</hw> report shows a <hw>substantial</hw> increase in revenue. Our marketing <hw>strategy</hw> has clearly paid off, and we should <hw>leverage</hw> this <hw>momentum</hw> going into the next fiscal year.", words: { quarterly: "happening every three months (üç aylık)", substantial: "large in amount (önemli miktarda)", strategy: "a plan to achieve a goal (strateji)", leverage: "to use something to maximum advantage (kaldıraç olarak kullanmak)", momentum: "the force gained by movement (ivme)" }}
+    ],
+    academic: [
+        { text: "Recent <hw>research</hw> suggests that bilingual individuals may have <hw>cognitive</hw> advantages over monolingual speakers. The constant need to switch between languages appears to <hw>strengthen</hw> the brain's <hw>executive</hw> functions, including attention control and task switching.", words: { research: "systematic study (araştırma)", cognitive: "related to thinking and understanding (bilişsel)", strengthen: "to make stronger (güçlendirmek)", executive: "related to planning and decision-making (yönetici, üst düzey)" }},
+        { text: "The <hw>hypothesis</hw> was tested using a <hw>rigorous</hw> experimental <hw>methodology</hw>. The <hw>findings</hw> were <hw>consistent</hw> with previous studies, providing further <hw>evidence</hw> for the theory.", words: { hypothesis: "a proposed explanation (hipotez)", rigorous: "extremely thorough and careful (titiz)", methodology: "a system of methods (metodoloji)", findings: "results of research (bulgular)", consistent: "in agreement with (tutarlı)", evidence: "facts supporting a conclusion (kanıt)" }}
+    ],
+    idioms: [
+        { text: "Learning English is not <hw>a piece of cake</hw>, but if you <hw>keep at it</hw>, you'll eventually <hw>get the hang of it</hw>. Don't <hw>beat yourself up</hw> over mistakes — they're a natural part of the process. Just <hw>take it one step at a time</hw>.", words: { "a piece of cake": "something very easy (çok kolay)", "keep at it": "to continue trying (devam etmek)", "get the hang of it": "to learn how to do something (alışmak, becermeye başlamak)", "beat yourself up": "to criticize yourself harshly (kendini kötü hissetmek)", "take it one step at a time": "to do things gradually (adım adım ilerlemek)" }},
+        { text: "I was <hw>on the fence</hw> about accepting the job offer, but in the end, I decided to <hw>go for it</hw>. Sometimes you just have to <hw>take the plunge</hw> and see what happens. After all, you <hw>only live once</hw>.", words: { "on the fence": "undecided (kararsız)", "go for it": "to try something boldly (denemek, atılmak)", "take the plunge": "to do something decisive (cesur bir adım atmak)", "only live once": "life is short, take risks (bir kere yaşarsın)" }}
+    ]
+};
+
+const vocabularyData = {
+    academic: [
+        { word: "Inevitable", type: "adjective", def: "Certain to happen; unavoidable", example: "With the rapid advancement of AI, some job losses are inevitable.", turkish: "Kaçınılmaz" },
+        { word: "Acknowledge", type: "verb", def: "To accept or admit the existence of something", example: "The company acknowledged the problem and promised to fix it.", turkish: "Kabul etmek, onaylamak" },
+        { word: "Preliminary", type: "adjective", def: "Happening before something else, introductory", example: "The preliminary results suggest the treatment is effective.", turkish: "Ön, başlangıç" },
+        { word: "Comprehensive", type: "adjective", def: "Including everything; thorough", example: "We need a comprehensive review of all the policies.", turkish: "Kapsamlı" },
+        { word: "Ambiguous", type: "adjective", def: "Having more than one possible meaning; unclear", example: "The instructions were ambiguous, so nobody knew what to do.", turkish: "Belirsiz, muğlak" },
+        { word: "Deteriorate", type: "verb", def: "To become worse over time", example: "His health began to deteriorate after years of neglect.", turkish: "Kötüleşmek, bozulmak" },
+        { word: "Scrutinize", type: "verb", def: "To examine something very carefully", example: "The auditors scrutinized every financial record.", turkish: "Dikkatle incelemek" },
+        { word: "Inherent", type: "adjective", def: "Existing as a natural part of something", example: "There are inherent risks in any investment.", turkish: "Doğal, yapısal" }
+    ],
+    business: [
+        { word: "Allocate", type: "verb", def: "To distribute resources for a particular purpose", example: "We need to allocate more budget to the marketing department.", turkish: "Tahsis etmek, ayırmak" },
+        { word: "Benchmark", type: "noun", def: "A standard against which things can be compared", example: "This company is the benchmark for customer service in the industry.", turkish: "Ölçüt, referans noktası" },
+        { word: "Stakeholder", type: "noun", def: "A person with an interest in a business or project", example: "All stakeholders were invited to the annual meeting.", turkish: "Paydaş" },
+        { word: "Feasible", type: "adjective", def: "Possible and practical to do", example: "Is it feasible to complete the project by December?", turkish: "Uygulanabilir, mümkün" },
+        { word: "Mitigate", type: "verb", def: "To make something less severe or harmful", example: "We took steps to mitigate the impact of the economic downturn.", turkish: "Azaltmak, hafifletmek" },
+        { word: "Acquisition", type: "noun", def: "The act of buying a company or asset", example: "The acquisition of the startup cost $2 million.", turkish: "Satın alma, edinim" }
+    ],
+    collocations: [
+        { word: "Make a decision", type: "collocation", def: "To decide (NOT 'do a decision')", example: "We need to make a decision before the deadline.", turkish: "Karar vermek" },
+        { word: "Take into account", type: "collocation", def: "To consider something", example: "You should take into account all the risks before investing.", turkish: "Hesaba katmak, göz önünde bulundurmak" },
+        { word: "Come to terms with", type: "collocation", def: "To accept a difficult situation", example: "She finally came to terms with her failure.", turkish: "Kabullenmek" },
+        { word: "Draw a conclusion", type: "collocation", def: "To reach a decision based on evidence", example: "Based on the data, we can draw the conclusion that sales are improving.", turkish: "Sonuç çıkarmak" },
+        { word: "Raise awareness", type: "collocation", def: "To make people know about an issue", example: "The campaign aims to raise awareness about mental health.", turkish: "Farkındalık yaratmak" },
+        { word: "Meet a deadline", type: "collocation", def: "To finish something by the required time", example: "It's crucial that we meet the deadline for this project.", turkish: "Son teslim tarihine yetişmek" }
+    ],
+    advanced: [
+        { word: "Ubiquitous", type: "adjective", def: "Present, appearing, or found everywhere", example: "Smartphones have become ubiquitous in modern society.", turkish: "Her yerde bulunan" },
+        { word: "Pragmatic", type: "adjective", def: "Dealing with things in a practical way", example: "We need a pragmatic approach to solve this problem.", turkish: "Pragmatik, pratik" },
+        { word: "Exacerbate", type: "verb", def: "To make a bad situation worse", example: "The new policy only exacerbated the housing crisis.", turkish: "Kötüleştirmek, şiddetlendirmek" },
+        { word: "Elusive", type: "adjective", def: "Difficult to find, catch, or achieve", example: "Happiness can be elusive if you're always chasing material things.", turkish: "Ele avuca sığmaz, yakalanması zor" },
+        { word: "Unprecedented", type: "adjective", def: "Never done or known before", example: "The pandemic caused unprecedented changes in how we work.", turkish: "Emsalsiz, benzeri görülmemiş" },
+        { word: "Nuance", type: "noun", def: "A subtle difference in meaning or quality", example: "There are important nuances in meaning between these two words.", turkish: "İnce fark, nüans" }
+    ]
+};
+
+const phrasalVerbsData = {
+    get: [
+        { verb: "get along with", meaning: "to have a good relationship", turkish: "iyi geçinmek", example: "I get along with all my colleagues." },
+        { verb: "get over", meaning: "to recover from something", turkish: "atlatmak, üstesinden gelmek", example: "It took her weeks to get over the flu." },
+        { verb: "get by", meaning: "to manage with difficulty", turkish: "idare etmek, geçinmek", example: "We can get by on my salary alone." },
+        { verb: "get away with", meaning: "to escape punishment", turkish: "yanına kâr kalmak", example: "He got away with cheating on the exam." },
+        { verb: "get through", meaning: "to finish or survive something difficult", turkish: "başarmak, atlatmak", example: "I don't know how I got through that interview." },
+        { verb: "get rid of", meaning: "to remove or throw away", turkish: "kurtulmak, başından atmak", example: "We need to get rid of all this old furniture." }
+    ],
+    take: [
+        { verb: "take after", meaning: "to look or behave like a family member", turkish: "benzemek, çekmek", example: "She takes after her mother in many ways." },
+        { verb: "take on", meaning: "to accept a task or responsibility", turkish: "üstlenmek", example: "Don't take on more work than you can handle." },
+        { verb: "take off", meaning: "1) to remove 2) to become successful suddenly", turkish: "1) çıkarmak 2) birden başarılı olmak", example: "Her career really took off after the promotion." },
+        { verb: "take up", meaning: "to start a new hobby or activity", turkish: "bir aktiviteye başlamak", example: "I've taken up yoga recently." },
+        { verb: "take over", meaning: "to gain control of something", turkish: "devralmak", example: "The new CEO took over the company last month." }
+    ],
+    put: [
+        { verb: "put off", meaning: "to postpone", turkish: "ertelemek", example: "Stop putting off your homework!" },
+        { verb: "put up with", meaning: "to tolerate", turkish: "katlanmak, tahammül etmek", example: "I can't put up with his behavior anymore." },
+        { verb: "put forward", meaning: "to suggest an idea", turkish: "öne sürmek", example: "She put forward an interesting proposal." },
+        { verb: "put out", meaning: "to extinguish or to publish", turkish: "söndürmek / yayınlamak", example: "The firefighters put out the fire quickly." },
+        { verb: "put aside", meaning: "to save for later", turkish: "bir kenara koymak", example: "I try to put aside some money every month." }
+    ],
+    come: [
+        { verb: "come across", meaning: "to find by chance / to seem", turkish: "rastlamak / görünmek", example: "I came across an old photo in the drawer." },
+        { verb: "come up with", meaning: "to think of an idea", turkish: "bir fikir bulmak", example: "We need to come up with a better plan." },
+        { verb: "come about", meaning: "to happen", turkish: "meydana gelmek", example: "How did this situation come about?" },
+        { verb: "come down to", meaning: "to be essentially about", turkish: "özünde ... olmak", example: "It all comes down to money in the end." },
+        { verb: "come round", meaning: "to change one's opinion / to regain consciousness", turkish: "fikrini değiştirmek / ayılmak", example: "She eventually came round to our way of thinking." }
+    ],
+    turn: [
+        { verb: "turn down", meaning: "to reject / to lower volume", turkish: "reddetmek / kısmak", example: "He turned down the job offer." },
+        { verb: "turn out", meaning: "to prove to be / to result", turkish: "sonuç olarak ... çıkmak", example: "The event turned out to be a huge success." },
+        { verb: "turn up", meaning: "to arrive / to increase", turkish: "çıkagelmek / artırmak", example: "She turned up at the party unexpectedly." },
+        { verb: "turn into", meaning: "to become something different", turkish: "dönüşmek", example: "The discussion turned into a heated argument." },
+        { verb: "turn over", meaning: "to flip / to consider", turkish: "çevirmek / düşünmek", example: "I kept turning the problem over in my mind." }
+    ]
+};
+
+const grammarData = [
+    {
+        id: "conditionals",
+        name: "Mixed Conditionals",
+        level: "B2",
+        rules: [
+            { title: "Second Conditional (Unreal present/future)", formula: "If + past simple, would + base verb", explanation: "Used for hypothetical/unreal situations in the present or future.", correct: "If I <strong>had</strong> more money, I <strong>would travel</strong> the world.", wrong: "If I would have more money, I would travel the world." },
+            { title: "Third Conditional (Unreal past)", formula: "If + past perfect, would have + past participle", explanation: "Used for hypothetical situations in the past (things that didn't happen).", correct: "If I <strong>had studied</strong> harder, I <strong>would have passed</strong> the exam.", wrong: "If I would have studied harder, I would have passed." },
+            { title: "Mixed Conditional (Past → Present)", formula: "If + past perfect, would + base verb", explanation: "Past condition with present result.", correct: "If I <strong>had taken</strong> that job, I <strong>would be</strong> living in London now.", wrong: "If I took that job, I would be living in London now." }
+        ],
+        quiz: [
+            { q: "If she ___ (study) medicine, she ___ (be) a doctor now.", a: "had studied, would be", hint: "Mixed conditional: past condition → present result" },
+            { q: "If I ___ (know) about the meeting, I ___ (attend) it yesterday.", a: "had known, would have attended", hint: "Third conditional: unreal past" },
+            { q: "If it ___ (rain) tomorrow, we ___ (cancel) the picnic.", a: "rained, would cancel", hint: "Second conditional: unreal future" },
+            { q: "If he ___ (not/miss) the train, he ___ (not/be) late now.", a: "hadn't missed, wouldn't be", hint: "Mixed conditional: past condition → present result" }
+        ]
+    },
+    {
+        id: "passive",
+        name: "Passive Voice (Advanced)",
+        level: "B2",
+        rules: [
+            { title: "Passive with Reporting Verbs", formula: "It is said/believed/thought + that...", explanation: "Used to report general opinions or beliefs formally.", correct: "It <strong>is believed</strong> that exercise improves mental health.", wrong: "" },
+            { title: "Subject + Passive Reporting", formula: "Subject + is said/believed + to + verb", explanation: "Alternative structure with subject focus.", correct: "He <strong>is said to be</strong> one of the best doctors in the country.", wrong: "" },
+            { title: "Have/Get something done", formula: "Have/Get + object + past participle", explanation: "When someone else does something for you.", correct: "I <strong>had my car repaired</strong> last week. / I <strong>got my hair cut</strong>.", wrong: "I had repaired my car. (= I did it myself)" }
+        ],
+        quiz: [
+            { q: "People believe that he is innocent. → He ___ innocent.", a: "is believed to be", hint: "Subject + passive reporting verb + to be" },
+            { q: "They say she speaks five languages. → She ___ five languages.", a: "is said to speak", hint: "Subject + is said + to + verb" },
+            { q: "I didn't fix my phone myself. I ___ (have/fix) at the shop.", a: "had it fixed", hint: "have + object + past participle" },
+            { q: "It ___ (think) that the economy will recover soon.", a: "is thought", hint: "It + passive reporting verb + that..." }
+        ]
+    },
+    {
+        id: "relative",
+        name: "Relative Clauses",
+        level: "B2",
+        rules: [
+            { title: "Defining Relative Clauses", formula: "who/which/that/where/whose (NO commas)", explanation: "Essential information — identifies which person/thing we mean.", correct: "The woman <strong>who lives next door</strong> is a doctor.", wrong: "" },
+            { title: "Non-defining Relative Clauses", formula: "who/which/where/whose (WITH commas)", explanation: "Extra information — can be removed without changing the meaning.", correct: "My sister, <strong>who lives in Paris</strong>, is visiting us.", wrong: "My sister who lives in Paris is visiting us. (implies multiple sisters)" },
+            { title: "Reduced Relative Clauses", formula: "Remove who/which + be verb", explanation: "Shorten relative clauses by removing the pronoun and 'be'.", correct: "The man <strong>sitting</strong> in the corner is my uncle. (= who is sitting)", wrong: "" }
+        ],
+        quiz: [
+            { q: "The book ___ I borrowed from the library was fascinating. (who/which/where)", a: "which", hint: "Refers to a thing (book)" },
+            { q: "That's the restaurant ___ we had our anniversary dinner. (who/which/where)", a: "where", hint: "Refers to a place" },
+            { q: "My boss, ___ has worked here for 20 years, is retiring. (who/which/that)", a: "who", hint: "Non-defining clause about a person (needs comma + who)" },
+            { q: "Rewrite: The students who are studying abroad will return in June. → The students ___ abroad will return in June.", a: "studying", hint: "Reduced relative clause: remove 'who are'" }
+        ]
+    },
+    {
+        id: "reported",
+        name: "Reported Speech",
+        level: "B2",
+        rules: [
+            { title: "Tense Backshift", formula: "present → past, past → past perfect, will → would", explanation: "When reporting what someone said, shift tenses back.", correct: "\"I <strong>am</strong> tired\" → She said she <strong>was</strong> tired.", wrong: "" },
+            { title: "Reporting Questions", formula: "asked + if/whether (yes/no) or asked + wh-word", explanation: "Word order changes to statement order in reported questions.", correct: "\"Do you like pizza?\" → He <strong>asked if I liked</strong> pizza.", wrong: "He asked did I like pizza." },
+            { title: "Reporting Commands", formula: "told + someone + (not) to + verb", explanation: "Use infinitive for commands and requests.", correct: "\"Don't touch that!\" → She <strong>told me not to touch</strong> that.", wrong: "She told me I don't touch that." }
+        ],
+        quiz: [
+            { q: "\"I will call you tomorrow.\" → He said he ___ me the next day.", a: "would call", hint: "will → would, tomorrow → the next day" },
+            { q: "\"Where do you live?\" → She asked me where I ___.", a: "lived", hint: "Tense backshift + statement word order" },
+            { q: "\"Please close the window.\" → He asked me ___ the window.", a: "to close", hint: "Requests: asked + person + to + verb" },
+            { q: "\"I have never been to Japan.\" → She said she ___ to Japan.", a: "had never been", hint: "present perfect → past perfect" }
+        ]
+    },
+    {
+        id: "wishregret",
+        name: "Wish & Regret",
+        level: "B2",
+        rules: [
+            { title: "Wish + Past Simple", formula: "I wish + past simple", explanation: "For things you want to be different NOW.", correct: "I <strong>wish I had</strong> a bigger apartment. (but I don't)", wrong: "" },
+            { title: "Wish + Past Perfect", formula: "I wish + past perfect", explanation: "For regrets about the PAST.", correct: "I <strong>wish I had studied</strong> harder at school.", wrong: "" },
+            { title: "Wish + Would", formula: "I wish + someone + would + verb", explanation: "For annoying habits or situations you want to change.", correct: "I <strong>wish you would stop</strong> making so much noise!", wrong: "I wish I would... (NOT used for yourself)" },
+            { title: "If only", formula: "If only + same structures as wish", explanation: "Stronger/more emotional version of wish.", correct: "<strong>If only</strong> I had more time!", wrong: "" }
+        ],
+        quiz: [
+            { q: "I don't speak French. → I wish I ___ French.", a: "spoke", hint: "Wish + past simple for present unreal situations" },
+            { q: "I didn't go to university. → I wish I ___ to university.", a: "had gone", hint: "Wish + past perfect for past regrets" },
+            { q: "My neighbor plays loud music. → I wish he ___ playing loud music.", a: "would stop", hint: "Wish + would for annoying habits" },
+            { q: "I ate too much. → If only I ___ so much.", a: "hadn't eaten", hint: "If only + past perfect for past regrets" }
+        ]
+    }
+];
+
+// ==================== STATE ====================
+let currentShadowCategory = 'general';
+let currentShadowIndex = 0;
+let currentVocabCategory = 'all';
+let currentVocabIndex = 0;
+let currentPVCategory = 'mixed';
+let currentGrammarTopic = null;
+let stats = JSON.parse(localStorage.getItem('engStats') || '{"streak":0,"words":0,"exercises":0,"lastDate":""}');
+
+// ==================== INIT ====================
+function init() {
+    updateStats();
+    loadShadowText();
+    loadVocabCard();
+    generatePVExercises();
+    renderGrammarTopics();
+    renderPVDictionary();
+    loadPronFocus();
+    loadWordOfDay();
+    checkStreak();
+}
+
+function checkStreak() {
+    const today = new Date().toDateString();
+    if (stats.lastDate !== today) {
+        if (stats.lastDate === new Date(Date.now() - 86400000).toDateString()) {
+            stats.streak++;
+        } else if (stats.lastDate !== '') {
+            stats.streak = 1;
+        } else {
+            stats.streak = 1;
+        }
+        stats.lastDate = today;
+        saveStats();
+    }
+}
+
+function updateStats() {
+    document.getElementById('streakCount').textContent = stats.streak;
+    document.getElementById('wordsLearned').textContent = stats.words;
+    document.getElementById('exercisesDone').textContent = stats.exercises;
+}
+
+function saveStats() {
+    localStorage.setItem('engStats', JSON.stringify(stats));
+    updateStats();
+}
+
+function incrementExercises() {
+    stats.exercises++;
+    saveStats();
+}
+
+function incrementWords() {
+    stats.words++;
+    saveStats();
+}
+
+// ==================== NAVIGATION ====================
+function switchModule(mod) {
+    document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('mod-' + mod).classList.add('active');
+    event.currentTarget.classList.add('active');
+}
+
+// ==================== SHADOWING ====================
+function switchShadowCategory(cat) {
+    currentShadowCategory = cat;
+    currentShadowIndex = 0;
+    document.querySelectorAll('#mod-shadowing .cat-tab').forEach(t => t.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    loadShadowText();
+}
+
+function loadShadowText() {
+    const texts = shadowingTexts[currentShadowCategory];
+    const item = texts[currentShadowIndex];
+    let html = item.text.replace(/<hw>(.*?)<\/hw>/g, (_, word) => {
+        return `<span class="highlight-word" onmouseover="showTooltip(event, '${word}', '${(item.words[word] || item.words[word.toLowerCase()] || '').replace(/'/g, "\\'")}')" onmouseout="hideTooltip()">${word}</span>`;
+    });
+    document.getElementById('shadowText').innerHTML = html;
+
+    // Progress dots
+    let dots = '';
+    for (let i = 0; i < texts.length; i++) {
+        dots += `<div class="progress-dot ${i < currentShadowIndex ? 'done' : ''} ${i === currentShadowIndex ? 'current' : ''}"></div>`;
+    }
+    document.getElementById('shadowProgress').innerHTML = dots;
+}
+
+function nextShadowText() {
+    const texts = shadowingTexts[currentShadowCategory];
+    currentShadowIndex = (currentShadowIndex + 1) % texts.length;
+    loadShadowText();
+    incrementExercises();
+}
+
+// ==================== TTS ENGINE ====================
+// Uses premium browser voices (Siri/Google HD) with fallback chain
+let ttsAudio = null;
+let ttsQueue = [];
+let ttsPlaying = false;
+
+function getPreferredVoice() {
+    const voices = speechSynthesis.getVoices();
+    // Prefer premium/natural voices available on macOS & Chrome
+    const preferred = [
+        'Samantha', 'Karen', 'Daniel', 'Google US English', 'Google UK English Female',
+        'Google UK English Male', 'Microsoft Aria', 'Moira', 'Tessa', 'Fiona'
+    ];
+    for (const name of preferred) {
+        const v = voices.find(voice => voice.name.includes(name) && voice.lang.startsWith('en'));
+        if (v) return v;
+    }
+    // Fallback: any English voice that's NOT the robotic default
+    return voices.find(v => v.lang.startsWith('en') && !v.name.includes('Alex') && !v.name.includes('Fred')) ||
+           voices.find(v => v.lang.startsWith('en')) || null;
+}
+
+function stopTTS() {
+    ttsQueue = [];
+    ttsPlaying = false;
+    speechSynthesis.cancel();
+    if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
+}
+
+function speakWithBrowserTTS(text, rate, onEnd) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = rate;
+    utterance.pitch = 1.0;
+    const voice = getPreferredVoice();
+    if (voice) utterance.voice = voice;
+    utterance.onend = () => onEnd && onEnd();
+    utterance.onerror = () => onEnd && onEnd();
+    speechSynthesis.speak(utterance);
+}
+
+function speakChunked(text, rate) {
+    stopTTS();
+    // Split into sentences for natural pausing
+    const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+    ttsQueue = sentences.map(s => s.trim()).filter(s => s.length > 0);
+    ttsPlaying = true;
+
+    function playNext() {
+        if (!ttsPlaying || ttsQueue.length === 0) { ttsPlaying = false; return; }
+        const chunk = ttsQueue.shift();
+        speakWithBrowserTTS(chunk, rate, playNext);
+    }
+
+    // Warm-up utterance to unlock audio context
+    const warmup = new SpeechSynthesisUtterance(' ');
+    warmup.volume = 0.01;
+    warmup.rate = 4;
+    warmup.onend = playNext;
+    warmup.onerror = playNext;
+    speechSynthesis.speak(warmup);
+}
+
+function speakShadowText(slow) {
+    const text = document.getElementById('shadowText').textContent;
+    const speed = parseFloat(document.getElementById('speechSpeed').value);
+    const rate = slow ? 0.55 : speed;
+    speakChunked(text, rate);
+}
+
+function showTooltip(e, word, meaning) {
+    const tooltip = document.getElementById('wordTooltip');
+    tooltip.innerHTML = `<strong>${word}</strong><br>${meaning}`;
+    tooltip.style.display = 'block';
+    tooltip.style.left = Math.min(e.pageX + 10, window.innerWidth - 300) + 'px';
+    tooltip.style.top = (e.pageY - 60) + 'px';
+}
+
+function hideTooltip() {
+    document.getElementById('wordTooltip').style.display = 'none';
+}
+
+function loadPronFocus() {
+    const items = [
+        { sounds: "th /θ/ vs /ð/", words: "think, through, although, weather", tip: "Place your tongue between your teeth. /θ/ is voiceless (think), /ð/ is voiced (this)." },
+        { sounds: "Silent letters", words: "knowledge, psychology, receipt, debt", tip: "Many English words have silent letters. Learn them through exposure." },
+        { sounds: "Word stress", words: "PHOtograph vs phoTOGraphy", tip: "Stress shifts when suffixes are added. This changes the vowel sounds too." },
+        { sounds: "Connected speech", words: "want to → wanna, going to → gonna", tip: "Native speakers connect words. Practice linking: 'an_apple', 'turn_it_off'." }
+    ];
+
+    document.getElementById('pronFocus').innerHTML = items.map(item => `
+        <div style="padding:12px;border-left:3px solid var(--secondary);margin-bottom:12px;border-radius:0 8px 8px 0;background:#f8f9fa">
+            <strong>${item.sounds}</strong>
+            <div style="color:var(--gray);font-size:0.85rem;margin:4px 0">${item.words}</div>
+            <div style="font-size:0.85rem">${item.tip}</div>
+            <button class="btn btn-outline" style="margin-top:8px;padding:6px 14px;font-size:0.8rem" onclick="speakWord('${item.words.split(',')[0].trim()}')">&#128266; Listen</button>
+        </div>
+    `).join('');
+}
+
+function speakWord(word) {
+    stopTTS();
+    speakWithBrowserTTS(word, 0.85, null);
+}
+
+// ==================== VOCABULARY ====================
+function getAllVocab() {
+    if (currentVocabCategory === 'all') {
+        return Object.values(vocabularyData).flat();
+    }
+    return vocabularyData[currentVocabCategory] || [];
+}
+
+function switchVocabCategory(cat) {
+    currentVocabCategory = cat;
+    currentVocabIndex = 0;
+    document.querySelectorAll('#mod-vocabulary .cat-tab').forEach(t => t.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    loadVocabCard();
+}
+
+function loadVocabCard() {
+    const vocab = getAllVocab();
+    if (vocab.length === 0) return;
+    const item = vocab[currentVocabIndex];
+    document.getElementById('vocabWord').textContent = item.word;
+    document.getElementById('vocabType').textContent = item.type;
+    document.getElementById('vocabDef').textContent = item.def;
+    document.getElementById('vocabExample').textContent = `"${item.example}"`;
+    document.getElementById('vocabTurkish').textContent = `TR: ${item.turkish}`;
+    document.getElementById('vocabCurrent').textContent = currentVocabIndex + 1;
+    document.getElementById('vocabTotal').textContent = vocab.length;
+    document.getElementById('vocabCard').classList.remove('flipped');
+}
+
+function flipVocabCard() {
+    document.getElementById('vocabCard').classList.toggle('flipped');
+}
+
+function rateVocab(level) {
+    if (level === 'easy') incrementWords();
+    incrementExercises();
+    const vocab = getAllVocab();
+    currentVocabIndex = (currentVocabIndex + 1) % vocab.length;
+    loadVocabCard();
+}
+
+function loadWordOfDay() {
+    const allWords = Object.values(vocabularyData).flat();
+    const dayIndex = new Date().getDate() % allWords.length;
+    const w = allWords[dayIndex];
+    document.getElementById('wordOfDay').innerHTML = `
+        <div style="font-size:1.5rem;font-weight:700;color:var(--primary);margin-bottom:8px">${w.word}</div>
+        <div style="color:var(--gray);font-size:0.85rem;margin-bottom:8px">${w.type}</div>
+        <div style="margin-bottom:8px">${w.def}</div>
+        <div style="font-style:italic;color:var(--gray);margin-bottom:8px">"${w.example}"</div>
+        <div style="background:var(--primary-light);color:white;display:inline-block;padding:4px 12px;border-radius:8px;font-size:0.85rem">TR: ${w.turkish}</div>
+        <button class="btn btn-outline" style="margin-left:10px;padding:6px 14px;font-size:0.8rem" onclick="speakWord('${w.word}')">&#128266; Listen</button>
+    `;
+}
+
+// ==================== PHRASAL VERBS ====================
+function switchPVCategory(cat) {
+    currentPVCategory = cat;
+    document.querySelectorAll('#mod-phrasal .cat-tab').forEach(t => t.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    generatePVExercises();
+}
+
+function getPVData() {
+    if (currentPVCategory === 'mixed') {
+        return Object.values(phrasalVerbsData).flat();
+    }
+    return phrasalVerbsData[currentPVCategory] || [];
+}
+
+function generatePVExercises() {
+    const pvs = getPVData();
+    const shuffled = [...pvs].sort(() => Math.random() - 0.5).slice(0, 5);
+    let html = '';
+
+    shuffled.forEach((pv, i) => {
+        const sentence = pv.example.replace(new RegExp(pv.verb.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '___');
+        const distractors = pvs.filter(p => p.verb !== pv.verb).sort(() => Math.random() - 0.5).slice(0, 2);
+        const options = [pv, ...distractors].sort(() => Math.random() - 0.5);
+
+        html += `
+            <div class="pv-exercise" id="pv-ex-${i}">
+                <div class="pv-sentence">${sentence.replace('___', '<span class="pv-blank" id="pv-blank-${i}">???</span>')}</div>
+                <div class="pv-options">
+                    ${options.map(opt => `
+                        <button class="pv-option" onclick="checkPV(${i}, '${opt.verb}', '${pv.verb}', this)">${opt.verb}</button>
+                    `).join('')}
+                </div>
+                <div class="pv-explanation" id="pv-exp-${i}">
+                    <strong>${pv.verb}</strong>: ${pv.meaning}<br>
+                    <span style="color:var(--gray)">TR: ${pv.turkish}</span>
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById('pvExercises').innerHTML = html;
+    document.getElementById('pvScoreBtn').style.display = 'none';
+}
+
+let pvCorrect = 0;
+let pvTotal = 0;
+
+function checkPV(index, selected, correct, btn) {
+    const exercise = document.getElementById(`pv-ex-${index}`);
+    const explanation = document.getElementById(`pv-exp-${index}`);
+    const blank = document.getElementById(`pv-blank-${index}`);
+
+    exercise.querySelectorAll('.pv-option').forEach(o => o.classList.add('disabled'));
+
+    if (selected === correct) {
+        btn.classList.add('correct');
+        explanation.classList.add('show', 'correct-bg');
+        blank.textContent = correct;
+        blank.style.color = 'var(--success)';
+        pvCorrect++;
+    } else {
+        btn.classList.add('wrong');
+        explanation.classList.add('show', 'wrong-bg');
+        blank.textContent = correct;
+        blank.style.color = 'var(--danger)';
+        exercise.querySelectorAll('.pv-option').forEach(o => {
+            if (o.textContent.trim() === correct) o.classList.add('correct');
+        });
+    }
+    pvTotal++;
+    incrementExercises();
+
+    if (pvTotal >= 5) {
+        document.getElementById('pvScoreBtn').style.display = 'inline-flex';
+    }
+}
+
+function showPVScore() {
+    alert(`Score: ${pvCorrect}/${pvTotal} (${Math.round(pvCorrect/pvTotal*100)}%)`);
+    pvCorrect = 0;
+    pvTotal = 0;
+}
+
+function renderPVDictionary() {
+    let html = '';
+    for (const [category, verbs] of Object.entries(phrasalVerbsData)) {
+        html += `<div style="margin-bottom:20px">
+            <div style="font-weight:700;text-transform:uppercase;color:var(--primary);margin-bottom:10px;font-size:0.85rem">${category} phrasal verbs</div>`;
+        verbs.forEach(v => {
+            html += `<div style="padding:8px 12px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                <div>
+                    <strong>${v.verb}</strong>
+                    <span style="color:var(--gray);font-size:0.85rem;margin-left:8px">${v.meaning}</span>
+                </div>
+                <span style="font-size:0.8rem;color:var(--accent)">${v.turkish}</span>
+            </div>`;
+        });
+        html += '</div>';
+    }
+    document.getElementById('pvDictionary').innerHTML = html;
+}
+
+// ==================== GRAMMAR ====================
+function renderGrammarTopics() {
+    document.getElementById('grammarTopics').innerHTML = grammarData.map(topic => `
+        <div class="grammar-topic" id="gt-${topic.id}" onclick="selectGrammarTopic('${topic.id}')">
+            <span class="topic-name">${topic.name}</span>
+            <span class="topic-level">${topic.level}</span>
+        </div>
+    `).join('');
+}
+
+function selectGrammarTopic(id) {
+    currentGrammarTopic = id;
+    const topic = grammarData.find(t => t.id === id);
+
+    document.querySelectorAll('.grammar-topic').forEach(t => t.classList.remove('active-topic'));
+    document.getElementById(`gt-${id}`).classList.add('active-topic');
+
+    // Render lesson
+    document.getElementById('grammarLessonTitle').textContent = topic.name;
+    let content = '';
+    topic.rules.forEach(rule => {
+        content += `
+            <div class="grammar-rule">
+                <strong>${rule.title}</strong><br>
+                <code style="background:#e0d4ff;padding:2px 8px;border-radius:4px;font-size:0.9rem">${rule.formula}</code>
+                <p style="margin:8px 0;font-size:0.9rem">${rule.explanation}</p>
+                <div class="grammar-example">
+                    <span class="marker correct-m">&#10004;</span>
+                    <span>${rule.correct}</span>
+                </div>
+                ${rule.wrong ? `<div class="grammar-example">
+                    <span class="marker wrong-m">&#10008;</span>
+                    <span style="text-decoration:line-through;opacity:0.7">${rule.wrong}</span>
+                </div>` : ''}
+            </div>
+        `;
+    });
+
+    document.getElementById('grammarLessonContent').innerHTML = content;
+    document.getElementById('grammarLesson').style.display = 'block';
+
+    loadGrammarQuiz(id);
+}
+
+function loadGrammarQuiz(id) {
+    const topic = grammarData.find(t => t.id === id);
+    let html = '';
+    topic.quiz.forEach((q, i) => {
+        html += `
+            <div style="margin-bottom:20px" id="gq-${i}">
+                <div style="font-weight:600;margin-bottom:8px">${i + 1}. ${q.q}</div>
+                <input class="grammar-quiz-input" id="gqi-${i}" placeholder="Type your answer..." data-answer="${q.a}">
+                <div style="font-size:0.8rem;color:var(--gray);margin-top:4px">Hint: ${q.hint}</div>
+                <div id="gqf-${i}" style="margin-top:8px;font-size:0.9rem;display:none"></div>
+            </div>
+        `;
+    });
+    document.getElementById('grammarQuizContent').innerHTML = html;
+    document.getElementById('grammarQuiz').style.display = 'block';
+}
+
+function checkGrammarAnswers() {
+    const topic = grammarData.find(t => t.id === currentGrammarTopic);
+    let correct = 0;
+
+    topic.quiz.forEach((q, i) => {
+        const input = document.getElementById(`gqi-${i}`);
+        const feedback = document.getElementById(`gqf-${i}`);
+        const userAnswer = input.value.trim().toLowerCase();
+        const correctAnswer = q.a.toLowerCase();
+
+        feedback.style.display = 'block';
+
+        if (userAnswer === correctAnswer) {
+            input.style.borderColor = 'var(--success)';
+            feedback.innerHTML = `<span style="color:var(--success)">&#10004; Correct!</span>`;
+            correct++;
+        } else {
+            input.style.borderColor = 'var(--danger)';
+            feedback.innerHTML = `<span style="color:var(--danger)">&#10008; Correct answer: <strong>${q.a}</strong></span>`;
+        }
+    });
+
+    incrementExercises();
+
+    if (correct === topic.quiz.length) {
+        alert(`Perfect! ${correct}/${topic.quiz.length} correct!`);
+    } else {
+        alert(`${correct}/${topic.quiz.length} correct. Review the answers and try again!`);
+    }
+}
+
+// ==================== SPEECH SYNTHESIS INIT ====================
+let userSelectedVoice = null;
+
+function populateVoiceList() {
+    const voices = speechSynthesis.getVoices();
+    const select = document.getElementById('voiceSelect');
+    if (!select || voices.length === 0) return;
+
+    const englishVoices = voices.filter(v => v.lang.startsWith('en'));
+    if (englishVoices.length === 0) return;
+
+    // Sort: premium first
+    const premium = ['Samantha', 'Karen', 'Daniel', 'Google US English', 'Google UK English Female', 'Google UK English Male', 'Moira', 'Tessa', 'Aria'];
+    englishVoices.sort((a, b) => {
+        const aP = premium.some(p => a.name.includes(p)) ? 0 : 1;
+        const bP = premium.some(p => b.name.includes(p)) ? 0 : 1;
+        return aP - bP || a.name.localeCompare(b.name);
+    });
+
+    select.innerHTML = '<option value="">Auto (best available)</option>' +
+        englishVoices.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join('');
+}
+
+function setSelectedVoice(name) {
+    if (!name) { userSelectedVoice = null; return; }
+    const voices = speechSynthesis.getVoices();
+    userSelectedVoice = voices.find(v => v.name === name) || null;
+}
+
+// Override getPreferredVoice to respect user selection
+const _origGetVoice = getPreferredVoice;
+getPreferredVoice = function() {
+    if (userSelectedVoice) return userSelectedVoice;
+    return _origGetVoice();
+};
+
+if ('speechSynthesis' in window) {
+    speechSynthesis.getVoices();
+    speechSynthesis.onvoiceschanged = populateVoiceList;
+    setTimeout(populateVoiceList, 200);
+    setTimeout(populateVoiceList, 1000);
+}
+
+// ==================== START ====================
+init();
+</script>
+
+</body>
+</html>
